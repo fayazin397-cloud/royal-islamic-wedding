@@ -1,0 +1,6 @@
+const scenes=[...document.querySelectorAll('.scene')];const bar=document.querySelector('#progress');const counter=document.querySelector('#counter');let index=0,playing=false,started=0,elapsed=0,frame=null;
+function show(i){index=i;scenes.forEach((s,n)=>{s.classList.toggle('active',n===i)});counter.textContent=String(i+1).padStart(2,'0')+' / '+String(scenes.length).padStart(2,'0');elapsed=0;bar.style.width='0%';}
+function tick(now){if(!playing)return;const duration=Number(scenes[index].dataset.duration);if(!started)started=now;const passed=now-started;bar.style.width=Math.min(100,passed/duration*100)+'%';if(passed>=duration){started=now; if(index<scenes.length-1){show(index+1)}else{playing=false;document.querySelector('#play').textContent='↻ Replay invitation';return}}frame=requestAnimationFrame(tick)}
+function play(){if(playing)return;playing=true;started=0;document.querySelector('#play').textContent='▶ Playing';frame=requestAnimationFrame(tick)}
+function pause(){playing=false;if(frame)cancelAnimationFrame(frame);document.querySelector('#play').textContent='▶ Resume'}
+document.querySelector('#play').addEventListener('click',()=>{if(index===scenes.length-1&&!playing)show(0);play()});document.querySelector('#pause').addEventListener('click',pause);show(0);
